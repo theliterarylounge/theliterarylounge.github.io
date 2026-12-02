@@ -6,6 +6,12 @@
 <title>The Literary Lounge</title>
 <meta name="description" content="The Literary Lounge is a student-led writing club for stories, ideas, reading, and creative community.">
 <meta name="theme-color" content="#F4ECDD">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The Literary Lounge — A home for every story">
+<meta property="og:description" content="Read, write and share with a student-led community for every kind of story.">
+<meta property="og:url" content="https://theliterarylounge.github.io/">
+<meta property="og:image" content="https://theliterarylounge.github.io/assets/literary-lounge-logo.jpeg">
+<meta name="twitter:card" content="summary">
 <link rel="icon" type="image/jpeg" href="assets/literary-lounge-logo.jpeg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -568,11 +574,29 @@ footer .wrap{max-width:1240px}
 @keyframes ribbon-drift{to{transform:translateX(-50%)}}
 nav ul a.nav-current:not(.btn){color:var(--ink)}
 nav ul a.nav-current:not(.btn)::after{transform:scaleX(1)}
+.skip-link{position:fixed;z-index:60;top:12px;left:12px;transform:translateY(-160%);padding:11px 16px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:700;text-decoration:none;box-shadow:var(--shadow-lg);transition:transform .2s ease}
+.skip-link:focus{transform:translateY(0)}
+.roster-tools{display:flex;justify-content:flex-end;align-items:center;gap:14px;margin:-12px 0 24px}
+.roster-search{width:min(100%,380px);height:52px;display:flex;align-items:center;gap:12px;padding:0 17px;border:1px solid rgba(30,59,52,.16);border-radius:999px;background:rgba(252,249,243,.92);box-shadow:0 7px 20px rgba(30,59,52,.05);transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.roster-search:focus-within{border-color:var(--gold);box-shadow:0 0 0 4px rgba(217,168,92,.18),0 10px 24px rgba(30,59,52,.08);transform:translateY(-1px)}
+.roster-search svg{width:18px;height:18px;flex:none;color:var(--accent)}
+.roster-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:500 .92rem var(--sans)}
+.roster-search input::placeholder{color:#819087}
+.roster-status{margin:0;color:var(--soft);font-size:.84rem}
+#participants-list .participant-card[hidden]{display:none}
+.empty-gallery-art{width:min(100%,240px);margin:0 auto 12px}
+.empty-gallery-art svg{display:block;width:100%;height:auto;overflow:visible}
+.empty-gallery-art .leaf{fill:none;stroke:#9A6D30;stroke-width:2;stroke-linecap:round}
+.empty-gallery-art .book{fill:#FCF9F3;stroke:#1E3B34;stroke-width:2;stroke-linejoin:round}
+.empty-gallery-art .page-line{fill:none;stroke:#D9A85C;stroke-width:2;stroke-linecap:round}
+.empty h3{margin-bottom:8px}
+.empty .sub{margin:0 auto 16px;font-size:.96rem}
 #back-to-top{position:fixed;z-index:19;right:clamp(18px,3vw,36px);bottom:26px;width:48px;height:48px;display:grid;place-items:center;
   border:1px solid rgba(217,168,92,.68);border-radius:50%;background:var(--ink);color:var(--bg);text-decoration:none;font-size:1.35rem;
   box-shadow:0 10px 26px rgba(30,59,52,.2);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,visibility .25s,transform .25s,background .25s}
 #back-to-top:hover{background:var(--accent);transform:translateY(-2px)}
 #back-to-top.is-visible{opacity:1;visibility:visible;transform:none}
+@media(max-width:640px){.roster-tools{justify-content:stretch;margin:-6px 0 19px}.roster-search{width:100%;height:50px}.roster-status{font-size:.76rem}}
 @media(max-width:640px){.reading-ribbon{padding:14px 0}.reading-ribbon-group{gap:22px;padding-right:22px}.reading-ribbon-group span{font-size:.9rem}#back-to-top{right:16px;bottom:16px;width:44px;height:44px}}
 @media(prefers-reduced-motion:reduce){.reading-ribbon-track{animation:none}.reading-ribbon-group:nth-child(2){display:none}}
 </style>
@@ -583,6 +607,7 @@ nav ul a.nav-current:not(.btn)::after{transform:scaleX(1)}
 <div id="scroll-progress" aria-hidden="true"><span id="scroll-progress-fill"></span></div>
 
 <!-- ===== MENU ===== -->
+<a class="skip-link" href="#home">Skip to content</a>
 <nav aria-label="Main navigation">
   <div class="wrap">
     <a class="logo" href="#home" aria-label="The Literary Lounge home"><span class="mark" aria-hidden="true"><img src="assets/literary-lounge-logo.jpeg" alt=""></span><span class="brand-lockup"><span class="club">The Literary Lounge</span><small>A writing club</small></span></a>
@@ -678,6 +703,14 @@ nav ul a.nav-current:not(.btn)::after{transform:scaleX(1)}
       <p class="eyebrow">02 · The roster</p>
       <h2>Meet our <em>participants.</em></h2>
       <p class="sub">Everyone bringing a story, an idea, or a little curiosity to the club.</p>
+    </div>
+    <div class="roster-tools">
+      <label class="roster-search">
+        <span class="sr-only">Search participants by name or class</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.2 4.2"/></svg>
+        <input id="participant-search" type="search" placeholder="Find a participant…" autocomplete="off" aria-controls="participants-list">
+      </label>
+      <p class="roster-status" id="participant-search-status" aria-live="polite" hidden></p>
     </div>
     <div class="grid" id="participants-list"></div>
     <div class="participant-actions">
@@ -911,6 +944,23 @@ function errorMarkup(tab,error){
   return `<div class="load-error" role="alert"><p>We couldn’t load ${esc(tab)} right now. ${esc(help)}</p><button class="btn sm retry" type="button" data-retry="${esc(tab)}">Try again</button></div>`;
 }
 
+function filterParticipants(){
+  const input=$("participant-search");
+  const status=$("participant-search-status");
+  const list=$("participants-list");
+  if(!input||!status||!list)return;
+  const query=input.value.trim().toLocaleLowerCase();
+  const cards=[...list.querySelectorAll(".participant-card")];
+  let visible=0;
+  cards.forEach(card=>{
+    const matches=!query||card.textContent.toLocaleLowerCase().includes(query);
+    card.hidden=!matches;
+    if(matches)visible++;
+  });
+  status.hidden=!query;
+  status.textContent=query?`${visible} of ${cards.length} participants match “${input.value.trim()}”.`:"";
+}
+
 const loaders={};
 async function loadSection(id,tab,render,emptyText){
   const el=$(id);
@@ -919,6 +969,7 @@ async function loadSection(id,tab,render,emptyText){
     const rows=await getRows(tab);
     el.innerHTML=rows.length?render(rows):`<p class="msg">${esc(emptyText)}</p>`;
     el.dataset.loaded="true";
+    if(id==="participants-list")filterParticipants();
     syncTime();
   }catch(error){el.innerHTML=errorMarkup(tab,error);}
 }
@@ -1034,6 +1085,7 @@ $("links").addEventListener("click",event=>{
     $("menu").textContent="☰";
   }
 });
+$("participant-search").addEventListener("input",filterParticipants);
 document.addEventListener("click",event=>{
   const retry=event.target.closest("[data-retry]");
   if(!retry)return;
@@ -1054,6 +1106,13 @@ document.querySelectorAll(".reveal").forEach(el=>observer?observer.observe(el):e
 $("gallery-grid").innerHTML=CONFIG.PHOTOS.length
   ?CONFIG.PHOTOS.map(photo=>`<figure><img src="${esc(photo[0])}" alt="${esc(photo[1])}" loading="lazy"><figcaption>${esc(photo[1])}</figcaption></figure>`).join("")
   :`<div class="empty"><p class="msg">Photos from our sessions will appear here.</p><p style="margin-top:16px"><a class="btn sm" href="${esc(CONFIG.INSTAGRAM)}" target="_blank" rel="noopener noreferrer">Find us on Instagram <span class="arrow">↗</span></a></p></div>`;
+
+if(!CONFIG.PHOTOS.length){
+  const emptyGallery=$("gallery-grid").querySelector(".empty");
+  if(emptyGallery){
+    emptyGallery.innerHTML="<div class=\"empty-gallery-art\" aria-hidden=\"true\"><svg viewBox=\"0 0 240 150\" fill=\"none\"><circle cx=\"120\" cy=\"76\" r=\"65\" fill=\"#F1E2C7\"/><path class=\"leaf\" d=\"M69 104c2-20 1-41-8-57m8 38c-13-4-21-13-24-25 13 3 22 12 24 25Zm0-16c10-5 16-13 18-24-11 4-18 12-18 24Zm67 40c-1-17 2-34 10-48m-9 30c12-3 20-11 24-22-12 2-21 10-24 22Zm7-16c-8-5-13-13-14-23 10 4 15 11 14 23Z\"/><path class=\"book\" d=\"m73 83 43-10 8 5 8-5 42 10v43l-42-10-8 6-8-6-43 10V83Z\"/><path class=\"book\" d=\"m116 73 8 5v54l-8-6-43 10V83l43-10Zm16 0-8 5v54l8-6 42 10V83l-42-10Z\"/><path class=\"page-line\" d=\"m82 94 25-6m-25 15 25-6m27-9 24 6m-24 4 24 6\"/><path class=\"leaf\" d=\"M111 68c2-10 8-16 17-19m-10 11c-9-1-15-6-18-14 9 0 15 5 18 14Zm5-6c2-9 7-14 15-17-1 9-6 14-15 17Z\"/></svg></div><h3>Every gathering starts a new chapter.</h3><p class=\"sub\">Photos from our sessions will find a home here. Until then, come see what we’re sharing.</p><a class=\"btn sm\" href=\"https://www.instagram.com/pss_theliterarylounge/\" target=\"_blank\" rel=\"noopener noreferrer\">Visit our Instagram <span class=\"arrow\">↗</span></a>";
+  }
+}
 
 let refreshInProgress=null;
 let lastRefresh=0;
