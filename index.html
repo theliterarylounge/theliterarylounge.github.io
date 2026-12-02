@@ -553,10 +553,34 @@ footer .wrap{max-width:1240px}
 @media(prefers-reduced-motion:reduce){
   .logo:hover .mark,.updates .panel:hover,.gallery figure:hover,#books .card:hover,#participants .participant-card:hover{transform:none}
 }
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+#scroll-progress{position:fixed;inset:0 0 auto;height:3px;z-index:40;background:transparent;pointer-events:none}
+#scroll-progress-fill{display:block;width:100%;height:100%;background:linear-gradient(90deg,#9A6D30,var(--gold),#E9C987);transform:scaleX(0);transform-origin:left center;will-change:transform}
+.reading-ribbon{overflow:hidden;background:var(--ink);color:var(--bg);border-block:1px solid rgba(217,168,92,.52);padding:17px 0;position:relative}
+.reading-ribbon::before,.reading-ribbon::after{content:"";position:absolute;z-index:1;inset-block:0;width:clamp(28px,7vw,100px);pointer-events:none}
+.reading-ribbon::before{left:0;background:linear-gradient(90deg,var(--ink),transparent)}
+.reading-ribbon::after{right:0;background:linear-gradient(270deg,var(--ink),transparent)}
+.reading-ribbon-track{display:flex;width:max-content;animation:ribbon-drift 34s linear infinite}
+.reading-ribbon:hover .reading-ribbon-track{animation-play-state:paused}
+.reading-ribbon-group{display:flex;align-items:center;gap:32px;padding-right:32px;white-space:nowrap}
+.reading-ribbon-group span{font:500 1.02rem var(--serif);letter-spacing:.09em;text-transform:uppercase}
+.reading-ribbon-group i{font-style:normal;color:var(--gold);font-size:.85rem}
+@keyframes ribbon-drift{to{transform:translateX(-50%)}}
+nav ul a.nav-current:not(.btn){color:var(--ink)}
+nav ul a.nav-current:not(.btn)::after{transform:scaleX(1)}
+#back-to-top{position:fixed;z-index:19;right:clamp(18px,3vw,36px);bottom:26px;width:48px;height:48px;display:grid;place-items:center;
+  border:1px solid rgba(217,168,92,.68);border-radius:50%;background:var(--ink);color:var(--bg);text-decoration:none;font-size:1.35rem;
+  box-shadow:0 10px 26px rgba(30,59,52,.2);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,visibility .25s,transform .25s,background .25s}
+#back-to-top:hover{background:var(--accent);transform:translateY(-2px)}
+#back-to-top.is-visible{opacity:1;visibility:visible;transform:none}
+@media(max-width:640px){.reading-ribbon{padding:14px 0}.reading-ribbon-group{gap:22px;padding-right:22px}.reading-ribbon-group span{font-size:.9rem}#back-to-top{right:16px;bottom:16px;width:44px;height:44px}}
+@media(prefers-reduced-motion:reduce){.reading-ribbon-track{animation:none}.reading-ribbon-group:nth-child(2){display:none}}
 </style>
 </head>
 
 <body>
+
+<div id="scroll-progress" aria-hidden="true"><span id="scroll-progress-fill"></span></div>
 
 <!-- ===== MENU ===== -->
 <nav aria-label="Main navigation">
@@ -608,6 +632,14 @@ footer .wrap{max-width:1240px}
     </div>
   </div>
 </section>
+
+<div class="reading-ribbon" aria-label="Read, imagine, write, belong">
+  <span class="sr-only">Read. Imagine. Write. Share. Belong.</span>
+  <div class="reading-ribbon-track" aria-hidden="true">
+    <div class="reading-ribbon-group"><span>Read</span><i>✦</i><span>Imagine</span><i>✦</i><span>Write</span><i>✦</i><span>Share</span><i>✦</i><span>Belong</span><i>✦</i></div>
+    <div class="reading-ribbon-group"><span>Read</span><i>✦</i><span>Imagine</span><i>✦</i><span>Write</span><i>✦</i><span>Share</span><i>✦</i><span>Belong</span><i>✦</i></div>
+  </div>
+</div>
 
 <!-- ===== ABOUT ===== -->
 <section id="about">
@@ -798,6 +830,8 @@ footer .wrap{max-width:1240px}
   </div>
 </footer>
 
+<a id="back-to-top" href="#home" aria-label="Back to top" title="Back to top">↑</a>
+
 <script>
 /* ===== SETTINGS: club links and spreadsheet connection ===== */
 const CONFIG = {
@@ -959,6 +993,33 @@ $("submitBtn").rel="noopener noreferrer";
 $("mailBtn").href=`mailto:${CONFIG.EMAIL}`;
 document.querySelector(".contact-links a[href^='https://www.instagram.com/']").href=CONFIG.INSTAGRAM;
 
+const progressFill=$("scroll-progress-fill");
+const backToTop=$("back-to-top");
+let scrollFramePending=false;
+function updateScrollChrome(){
+  const scrollable=document.documentElement.scrollHeight-window.innerHeight;
+  progressFill.style.transform=`scaleX(${scrollable>0?Math.min(1,window.scrollY/scrollable):0})`;
+  backToTop.classList.toggle("is-visible",window.scrollY>600);
+  scrollFramePending=false;
+}
+window.addEventListener("scroll",()=>{
+  if(!scrollFramePending){scrollFramePending=true;requestAnimationFrame(updateScrollChrome);}
+},{passive:true});
+updateScrollChrome();
+
+if("IntersectionObserver" in window){
+  const navLinks=[...document.querySelectorAll('nav a[href^="#"]')];
+  const sectionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    navLinks.forEach(link=>{
+      const active=link.getAttribute("href")===`#${entry.target.id}`;
+      link.classList.toggle("nav-current",active);
+      if(active)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current");
+    });
+  }),{rootMargin:"-28% 0px -62% 0px"});
+  document.querySelectorAll("main section, body > section").forEach(section=>sectionObserver.observe(section));
+}
+
 $("menu").addEventListener("click",()=>{
   const open=$("links").classList.toggle("open");
   $("menu").setAttribute("aria-expanded",String(open));
@@ -1012,3 +1073,4 @@ document.addEventListener("visibilitychange",()=>{
 </script>
 </body>
 </html>
+
