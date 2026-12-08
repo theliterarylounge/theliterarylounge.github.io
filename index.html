@@ -980,9 +980,8 @@ function renderEvents(rows){return rows.map(x=>`<div class="card"><small>${esc(x
 function renderNews(rows){return [...rows].reverse().map(x=>`<div class="card"><small>${esc(x.date)}</small><p>${esc(x.message)}</p></div>`).join("");}
 function renderBooks(rows){return rows.map(x=>`<div class="card"><h3>${esc(x.title)}</h3><small>by ${esc(x.author)}</small><p>${esc(x.why)}</p><p class="msg">Recommended by ${esc(x["recommended by"])}</p></div>`).join("");}
 function renderParticipants(rows){
-  const additions=["Fatima","Khadija","Kumail"].map(name=>({name,class:""}));
   const seen=new Set();
-  const roster=[...rows.map(row=>({...row,name:String(row.name??"").trim()})),...additions]
+  const roster=rows.map(row=>({...row,name:String(row.name??"").trim()}))
     .filter(row=>{
       if(!row.name)return false;
       const key=row.name.toLocaleLowerCase();
